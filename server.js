@@ -21,8 +21,9 @@ async function runGpuImage(prompt, width = 512, height = 512) {
   if (!gpuConfigured) throw new Error("GPU image endpoint is not configured");
   const headers = { "Content-Type": "application/json", "Accept": "application/json, image/*" };
   if (GPU_API_TOKEN) headers.Authorization = `Bearer ${GPU_API_TOKEN}`;
-  const response = await fetchWithTimeout(GPU_IMAGE_API_URL, {
-    method: "POST", headers, body: JSON.stringify({ prompt, width, height })
+  const response = await fetch(GPU_IMAGE_API_URL, {
+    method: "POST", headers, body: JSON.stringify({ prompt, width, height }),
+    signal: AbortSignal.timeout(120000)
   });
   if (!response.ok) throw new Error(`GPU image service returned HTTP ${response.status}: ${(await response.text().catch(() => "")).slice(0, 300)}`);
   const contentType = response.headers.get("content-type") || "";
